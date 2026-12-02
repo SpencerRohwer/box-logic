@@ -15,6 +15,8 @@ type pos = int * int
    tiles; they sit on top of tiles and are tracked in the state. *)
 datatype tile = Wall | Floor | Target
 
+(* The four ways the player can move. A datatype lists every possible
+   value, so the compiler can check that a case handles all four. *)
 datatype direction = Up | Down | Left | Right
 
 (* A RECORD is like a tuple whose parts have names instead of positions.

@@ -17,8 +17,11 @@
    Example: enqueue 1, 2, 3 gives ([], [3, 2, 1]). The first dequeue
    reverses: ([1, 2, 3], []), then returns 1, leaving ([2, 3], []). *)
 
+(* A queue with nothing in it: both lists empty. 'a means the queue can
+   hold any type of item, like a generic type in other languages. *)
 val emptyQueue : 'a queue = ([], [])
 
+(* Add x at the back: put it on the front of the reversed back list. *)
 fun enqueue (x : 'a, (front, back) : 'a queue) : 'a queue = (front, x :: back)
 
 (* NONE if the queue is empty; otherwise SOME (oldest item, rest of queue). *)

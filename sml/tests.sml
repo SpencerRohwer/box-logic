@@ -9,6 +9,7 @@
 
 use "sml/load.sml";
 
+(* Print PASS or FAIL with the test's name, and return the result. *)
 fun check (name : string, ok : bool) : bool =
   let
     val () = print ((if ok then "PASS " else "FAIL ") ^ name ^ "\n")
@@ -57,6 +58,7 @@ val realLevels : level list =
       Ok lvls => lvls
     | Err _ => [];
 
+(* The ten level names, in order, as they appear in levels.txt. *)
 val expectedNames = [
   "First Push", "Around the Corner", "Side by Side", "Switchback", "The Hallway",
   "Storage Room", "Tight Quarters", "Loading Dock", "Crossroads", "Final Exam"];
@@ -122,6 +124,8 @@ fun startOf (lvl : level) : state = { player = #startPlayer lvl, boxes = #startB
 
 (* A general-purpose test board:
      player (2,2), boxes (2,3) and (2,5), targets (2,6) and (3,6). *)
+(* Small boards used by the tests below. cornerBoard is used to check
+   which of its squares count as dead corners. *)
 val board = ["########",
              "#      #",
              "# @$ $.#",
@@ -189,6 +193,7 @@ fun withRealGame (i : int, test : game -> bool) : bool =
 fun typeLines (g : game, lines : string list) : game =
   foldl (fn (line, current) => applyCommand (current, parseCommand line)) g lines;
 
+(* A shortest solution for each level (the same ones the solver finds). *)
 val referenceSolutions = [
   "dd",
   "sddwdss",
@@ -210,6 +215,7 @@ fun solvesLevel (i : int, solution : string) : bool =
        andalso #completed g2 = [i + 1]
     end);
 
+(* Pair each item with its index, counting from i: [(0, "dd"), (1, ...), ...]. *)
 fun pairWithIndex (i : int, xs : string list) : (int * string) list =
   case xs of
       [] => []
@@ -330,6 +336,8 @@ fun drainQueue (q : int queue) : int list =
       NONE => []
     | SOME (x, rest) => x :: drainQueue rest;
 
+(* Three states for testing the comparison and the state set. A and B
+   differ only in one box; A and C differ only in the player. *)
 val stateA = { player = (1, 1), boxes = [(2, 2), (3, 3)] };
 val stateB = { player = (1, 1), boxes = [(2, 2), (3, 4)] };
 val stateC = { player = (0, 5), boxes = [(2, 2), (3, 3)] };
@@ -368,6 +376,7 @@ val expectedSolver = [
   ("wawdwawdssddsddwaaaddwwas", 8995),
   ("asaawdwwdddwdssswwaassaddsdwwwawdsaaawasssdsa", 86161)];
 
+(* A path as its move keys, such as [Up, Right] as "wd". *)
 fun pathText (ds : direction list) : string = String.concat (map directionKey ds);
 
 (* One check per level, so a mismatch names the level. *)
@@ -408,6 +417,7 @@ val solverTests =
 
 (* ===== summary ===== *)
 
+(* Every test result in one list, then count the passes. *)
 val allResults = utilTests @ levelTests @ logicTests @ gameTests @ commandTests
                  @ structureTests @ solverTests;
 

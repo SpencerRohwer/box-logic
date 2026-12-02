@@ -4,6 +4,8 @@
    Because of that, the SAME tryMove is used both by the game (game.sml)
    and by the solver (solver.sml). *)
 
+(* How far one step in direction d moves: (change in row, change in
+   column). Row numbers grow downward, so Up is a row of ~1. *)
 fun delta (d : direction) : pos =
   case d of
       Up => (~1, 0)          (* ~1 is how SML writes negative one *)
@@ -11,9 +13,11 @@ fun delta (d : direction) : pos =
     | Left => (0, ~1)
     | Right => (0, 1)
 
+(* The key that makes a move in direction d (used in hint messages). *)
 fun directionKey (d : direction) : string =
   case d of Up => "w" | Down => "s" | Left => "a" | Right => "d"
 
+(* The word for direction d (used in hint messages). *)
 fun directionName (d : direction) : string =
   case d of Up => "up" | Down => "down" | Left => "left" | Right => "right"
 
@@ -24,6 +28,7 @@ fun tileAt (lvl : level, (r, c) : pos) : tile =
   if r < 0 orelse r >= #height lvl orelse c < 0 orelse c >= #width lvl then Wall
   else List.nth (List.nth (#grid lvl, r), c)
 
+(* Small questions about one square, built on tileAt and the state. *)
 fun isWall (lvl : level, p : pos) : bool = tileAt (lvl, p) = Wall
 
 fun isTarget (lvl : level, p : pos) : bool = tileAt (lvl, p) = Target
@@ -69,5 +74,7 @@ fun isDeadCorner (lvl : level, (r, c) : pos) : bool =
   andalso (isWall (lvl, (r - 1, c)) orelse isWall (lvl, (r + 1, c)))
   andalso (isWall (lvl, (r, c - 1)) orelse isWall (lvl, (r, c + 1)))
 
+(* True if at least one box is stuck in a dead corner. Used for the
+   game's warning and by the solver's first check. *)
 fun anyStuck (lvl : level, s : state) : bool =
   List.exists (fn b => isDeadCorner (lvl, b)) (#boxes s)

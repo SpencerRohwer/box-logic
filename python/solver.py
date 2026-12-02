@@ -21,15 +21,19 @@ State = tuple[Pos, tuple[Pos, ...]]
 
 @dataclass
 class SolveResult:
+    """What the solver returns: the solution path (or None) and the number of states explored."""
+
     path: list[str] | None      # directions from the start state, or None if not found
     explored: int               # size of the visited set when the search stopped
 
 
 def make_state(player: Pos, boxes: set[Pos] | list[Pos]) -> State:
+    """Build a solver state: the player position plus the box positions as a sorted tuple."""
     return (player, tuple(sorted(boxes)))
 
 
 def state_is_solved(level: Level, state: State) -> bool:
+    """True if every box in the state is on a target."""
     for box in state[1]:
         if not level.is_target(box):
             return False

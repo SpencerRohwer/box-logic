@@ -134,7 +134,8 @@ def run_game(game: Game) -> None:
 
 
 def main() -> None:
-    os.system("")           # well-known trick: turns on ANSI colors in older Windows consoles
+    """Load the levels and run the game loop until the player quits."""
+    os.system("")           # turns on ANSI colors in older Windows consoles
 
     try:
         levels = load_levels()

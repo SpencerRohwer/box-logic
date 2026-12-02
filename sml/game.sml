@@ -14,6 +14,8 @@ val msgFirstLevel = "This is the first level."
 
 (* ----- parsing commands ----- *)
 
+(* The direction for one move key, or NONE if the character is not a
+   move key. option is SML's way to say "maybe there is no answer". *)
 fun charToDirection (c : char) : direction option =
   case c of
       #"w" => SOME Up
@@ -60,18 +62,23 @@ fun parseCommand (line : string) : command =
    place. Every command goes through setMessage, which also turns the
    help screen off; only the Help command turns it back on. *)
 
+(* The same game with a new message (and the help screen off). *)
 fun setMessage (g : game, msg : string) : game =
   { levels = #levels g, index = #index g, state = #state g, history = #history g,
     moves = #moves g, pushes = #pushes g, completed = #completed g,
     message = msg, showHelp = false }
 
+(* The same game with the help screen on and the message cleared. *)
 fun showHelpScreen (g : game) : game =
   { levels = #levels g, index = #index g, state = #state g, history = #history g,
     moves = #moves g, pushes = #pushes g, completed = #completed g,
     message = "", showHelp = true }
 
+(* The level being played. #index g is always a valid index, because
+   nextLevel and prevLevel check the bounds before changing it. *)
 fun currentLevel (g : game) : level = List.nth (#levels g, #index g)
 
+(* A level's starting position as a state (player plus boxes). *)
 fun levelStartState (lvl : level) : state = { player = #startPlayer lvl, boxes = #startBoxes lvl }
 
 (* ----- levels ----- *)
@@ -95,17 +102,22 @@ fun newGame (lvls : level list) : game =
                  history = [], moves = 0, pushes = 0, completed = [],
                  message = msgWelcome, showHelp = false }, 0)
 
+(* The message shown after changing level, such as "Level 2: Around the Corner". *)
 fun levelChangedMessage (g : game) : string =
   "Level " ^ Int.toString (#number (currentLevel g)) ^ ": " ^ #name (currentLevel g)
 
+(* Reload the current level from its start. The history is emptied,
+   so a restart cannot be undone. *)
 fun restart (g : game) : game = setMessage (loadLevelAt (g, #index g), msgRestarted)
 
+(* Go to the next level, unless this is already the last one. *)
 fun nextLevel (g : game) : game =
   if #index g >= List.length (#levels g) - 1 then setMessage (g, msgLastLevel)
   else
     let val g2 = loadLevelAt (g, #index g + 1)
     in setMessage (g2, levelChangedMessage g2) end
 
+(* Go to the previous level, unless this is already the first one. *)
 fun prevLevel (g : game) : game =
   if #index g = 0 then setMessage (g, msgFirstLevel)
   else

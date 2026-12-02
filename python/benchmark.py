@@ -15,6 +15,7 @@ RUNS = 3
 
 
 def main() -> None:
+    """Load the levels, time the solver on each one, and print the results table."""
     try:
         levels = load_levels()
     except LevelError as error:

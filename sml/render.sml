@@ -35,6 +35,7 @@ val helpLines = [
   "  help      show this help",
   "  q         quit"]
 
+(* The two command lines at the bottom of the normal screen. *)
 val commandLines = [
   "Commands: w a s d = move   u = undo   r = restart   n/p = next/prev level",
   "          hint   solve   help   q = quit"]
@@ -61,14 +62,19 @@ fun cellText (lvl : level, s : state, p : pos) : string =
 fun boardRow (lvl : level, s : state, r : int) : string =
   "  " ^ String.concat (map (fn c => cellText (lvl, s, (r, c))) (intRange (0, #width lvl))) ^ "\n"
 
+(* The completed level numbers separated by spaces, or "none". *)
 fun completedText (done : int list) : string =
   case done of
       [] => "none"
     | _ => joinWith (" ", map Int.toString done)
 
+(* The message line: ">" alone when there is no message. *)
 fun messageLine (msg : string) : string =
   if msg = "" then ">\n" else "> " ^ msg ^ "\n"
 
+(* Build the WHOLE screen as one string: clear-screen codes, title,
+   counters, board, legend, message, and then either the help text or
+   the command lines. It prints nothing; main.sml prints the result. *)
 fun render (g : game) : string =
   let
     val lvl = currentLevel g

@@ -56,6 +56,8 @@ fun rowsToGrid (prefix : string, r : int, rows : string list) : tile list list r
 fun floorRun (n : int) : tile list =
   if n <= 0 then [] else Floor :: floorRun (n - 1)
 
+(* Pad a short row on the right with Floor, up to the full width.
+   @ joins two lists. *)
 fun padRow (width : int, row : tile list) : tile list =
   row @ floorRun (width - List.length row)
 
@@ -67,6 +69,7 @@ fun indexRow (r : int, c : int, chars : char list) : (pos * char) list =
       [] => []
     | ch :: rest => ((r, c), ch) :: indexRow (r, c + 1, rest)
 
+(* indexRow for every row of a level, numbering the rows from r. *)
 fun indexRows (r : int, rows : string list) : (pos * char) list =
   case rows of
       [] => []
@@ -150,6 +153,8 @@ fun splitLoop (lineNum : int, lines : string list,
                   splitLoop (lineNum + 1, rest, (name, line :: rows) :: older)
         end
 
+(* Split the file's lines into (name, grid rows) groups, one per level.
+   splitLoop does the work; this starts it at line 1 with no groups. *)
 fun splitLevels (lines : string list) : (string * string list) list result =
   splitLoop (1, lines, [])
 
@@ -196,6 +201,9 @@ fun readLines (path : string) : string list option =
           SOME lines
         end
 
+(* Read and parse the whole level file. The result is Ok with every
+   level, or Err with the first problem found, including a file that
+   cannot be opened or contains no levels. *)
 fun loadLevels (path : string) : level list result =
   case readLines path of
       NONE => Err ("Could not open level file: " ^ path)

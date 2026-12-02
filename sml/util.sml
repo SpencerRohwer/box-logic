@@ -27,16 +27,21 @@ fun dropLineEndChars (cs : char list) : char list =
       [] => []
     | c :: rest => if c = #"\n" orelse c = #"\r" then dropLineEndChars rest else cs
 
+(* Remove the line ending from the end of s: reverse the characters,
+   drop line-end characters from the (new) front, and reverse back. *)
 fun stripLineEnding (s : string) : string =
   String.implode (List.rev (dropLineEndChars (List.rev (String.explode s))))
 
+(* Join strings with sep between them: joinWith (" ", ["1", "2"]) = "1 2". *)
 fun joinWith (sep : string, parts : string list) : string = String.concatWith sep parts
 
+(* s repeated n times (used to pad text with spaces). *)
 fun repeatString (s : string, n : int) : string =
   if n <= 0 then "" else s ^ repeatString (s, n - 1)
 
 (* ----- positions ----- *)
 
+(* Add a step (dr, dc) to a position (r, c). *)
 fun addPos ((r, c) : pos, (dr, dc) : pos) : pos = (r + dr, c + dc)
 
 (* Order positions by row, then by column. Int.compare returns LESS,

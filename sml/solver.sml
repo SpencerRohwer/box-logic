@@ -5,6 +5,7 @@
 
    The moves come from the SAME pure tryMove the game uses. *)
 
+(* The solver gives up after this many states (the same limit as Python). *)
 val searchLimit = 200000
 
 (* Canonical direction order: Up, Down, Left, Right. *)

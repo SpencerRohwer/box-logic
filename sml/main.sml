@@ -8,8 +8,10 @@
    location of the running script. *)
 val levelFilePath = "levels/levels.txt"
 
+(* Pause between frames when the solve command animates a solution. *)
 val animationDelay = 0.15        (* seconds between frames of the solve animation *)
 
+(* Messages that only the game loop shows (identical in the Python version). *)
 val msgGoodbye = "Thanks for playing Box Logic!"
 val msgSolving = "Solving..."
 val msgAlreadySolved = "Level already solved."
@@ -55,6 +57,7 @@ fun waitUntil (timer : Timer.real_timer, secs : real) : unit =
   if Time.toReal (Timer.checkRealTimer timer) < secs then waitUntil (timer, secs)
   else ()
 
+(* Wait for secs seconds: start a new timer, then wait until it passes secs. *)
 fun pause (secs : real) : unit = waitUntil (Timer.startRealTimer (), secs)
 
 (* Play a solution one move at a time: apply the move (a real move,

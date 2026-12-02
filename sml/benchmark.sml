@@ -6,6 +6,7 @@
 
 use "sml/load.sml";
 
+(* How many times each level is solved; the fastest time is kept. *)
 val benchRuns = 3
 
 (* Text padded with spaces to a column width, on the right (left-aligned)
@@ -40,11 +41,14 @@ fun bestOf (lvl : level, n : int) : real * solveResult =
    decimal place, like Python's f"{x:.1f}". *)
 fun fmtMs (ms : real) : string = Real.fmt (StringCvt.FIX (SOME 1)) ms
 
+(* The Moves column: the solution length, or "-" if there is no solution. *)
 fun movesText (r : solveResult) : string =
   case #path r of
       NONE => "-"
     | SOME ds => Int.toString (List.length ds)
 
+(* One row of the results table, padded into the same columns as the
+   Python benchmark. *)
 fun benchRow (lvl : level, ms : real, r : solveResult) : string =
   padRight (Int.toString (#number lvl), 7) ^ padRight (#name lvl, 21)
   ^ padLeft (movesText r, 5) ^ padLeft (Int.toString (#explored r), 10)
@@ -63,6 +67,8 @@ fun benchAll (lvls : level list, total : real) : real =
           benchAll (rest, total + ms)
         end
 
+(* Load the levels, print the table header, benchmark every level, and
+   print the total. A level file error is printed instead. *)
 fun runBenchmark () : unit =
   case loadLevels levelFilePath of
       Err msg => print (msg ^ "\n")

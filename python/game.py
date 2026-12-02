@@ -58,10 +58,12 @@ class Game:
         self.pushes = 0
 
     def restart(self) -> None:
+        """Reset the current level to its start and clear the undo history."""
         self.load_level(self.index)
         self.message = MSG_RESTARTED
 
     def next_level(self) -> None:
+        """Load the next level, or set a message if this is the last one."""
         if self.index == len(self.levels) - 1:
             self.message = MSG_LAST_LEVEL
             return
@@ -69,6 +71,7 @@ class Game:
         self.message = f"Level {self.level.number}: {self.level.name}"
 
     def prev_level(self) -> None:
+        """Load the previous level, or set a message if this is the first one."""
         if self.index == 0:
             self.message = MSG_FIRST_LEVEL
             return

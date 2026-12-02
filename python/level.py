@@ -57,9 +57,11 @@ class Level:
         return self.grid[row][col]
 
     def is_wall(self, pos: Pos) -> bool:
+        """True if pos is a wall (anything outside the grid counts as a wall)."""
         return self.tile_at(pos) == WALL
 
     def is_target(self, pos: Pos) -> bool:
+        """True if pos is a target square."""
         return self.tile_at(pos) == TARGET
 
     def is_dead_corner(self, pos: Pos) -> bool:
